@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>For Madam ji — A Little Question</title>
+<style>
+  /* --- Base & layout (professional, soft palette) --- */
+  :root{
+    --bg1:#fff6fb;
+    --bg2:#fff0f7;
+    --accent:#ff5b9a;
+    --muted:#6b5561;
+    --glass: rgba(255,255,255,0.65);
+    --card-shadow: 0 10px 30px rgba(108, 54, 71, 0.12);
+    --soft-shadow: 0 6px 18px rgba(108,54,71,0.08);
+    --radius:18px;
+    --max-w:920px;
+    --glass-border: rgba(255,255,255,0.7);
+  }
+
+  html,body{height:100%;margin:0;font-family:Inter, "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue";background: linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--muted);-webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;overflow:hidden;}
+
+  .stage {
+    width:100%;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+
+  .card {
+    width:calc(92%); max-width:var(--max-w);
+    border-radius:var(--radius);
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,250,252,0.85));
+    box-shadow: var(--card-shadow);
+    padding:36px;
+    box-sizing:border-box;
+    backdrop-filter: blur(6px) saturate(1.05);
+    border: 1px solid var(--glass-border);
+  }
+
+  h1{font-size:2.2rem;margin:0 0 8px;color:var(--accent);letter-spacing:0.4px}
+  h2{font-size:1.1rem;margin:6px 0 18px;color:#99405f;font-weight:600}
+  p.lead{margin:0 0 18px;font-size:1rem;color:#6a4f56;line-height:1.5}
+
+  /* --- Navigation dots (progress) --- */
+  .dots {position: absolute; left:20px; top:20px; display:flex; gap:8px;}
+  .dot {width:10px;height:10px;border-radius:50%;background:rgba(255,91,154,0.18);box-shadow:0 2px 6px rgba(0,0,0,0.06)}
+  .dot.active {background:var(--accent);box-shadow:0 6px 18px rgba(255,91,154,0.18) inset}
+
+  /* --- Buttons --- */
+  .row {display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+  .btn {
+    border: none; padding:12px 20px;border-radius:999px; cursor:pointer;
+    font-weight:600;letter-spacing:0.2px; box-shadow: var(--soft-shadow);
+    transition: transform .28s cubic-bezier(.2,.9,.3,1), box-shadow .28s;
+    background: linear-gradient(180deg,#ff80b3,#ff4b91); color:white;
+  }
+  .btn.secondary { background: linear-gradient(180deg,#fff,#ffeef6); color:var(--accent); border:1px solid rgba(255,91,154,0.18) }
+  .btn:active{ transform: translateY(2px) scale(.995) }
+
+  /* --- Stage containers for sliding windows --- */
+  .slides {
+    position:relative;
+    height:60vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:visible;
+  }
+  .panel {
+    position:absolute; width:90%; max-width:800px; transition: transform .8s cubic-bezier(.2,.9,.25,1), opacity .6s; will-change:transform,opacity;
+  }
+
+  /* --- Unique animations per panel (no repeats) --- */
+
+  /* Panel 1: Greeting — soft frosted slide-in from left with gentle blur */
+  .panel.greet { transform: translateX(-120%); opacity:0; filter: blur(8px); }
+  .panel.greet.enter { transform: translateX(0); opacity:1; filter: blur(0); transition-duration: 900ms; }
+
+  /* Panel 2: Question — dreamy zoom + watercolor wipe */
+  .panel.question { transform: scale(.95) translateY(8px); opacity:0; clip-path: inset(0 0 100% 0); }
+  .panel.question.enter { transform: scale(1) translateY(0); opacity:1; clip-path: inset(0 0 0% 0); transition: transform .7s cubic-bezier(.2,.9,.25,1), clip-path .9s; }
+
+  /* Panel 3: Follow-up choice — float-in from bottom with gentle skew */
+  .panel.follow { transform: translateY(120%); opacity:0; }
+  .panel.follow.enter { transform: translateY(0); opacity:1; transition: transform .75s cubic-bezier(.18,.9,.32,1); }
+
+  /* Panel 4: Final confession — fade through curtain with scale */
+  .panel.final { transform: scale(.98); opacity:0; filter: saturate(.85) brightness(.95); }
+  .panel.final.enter { transform: scale(1); opacity:1; filter: saturate(1) brightness(1); transition: opacity .9s, transform .9s; }
+
+  /* --- Decorative floaters for variety of motion --- */
+  .floater { position:absolute; pointer-events:none; opacity:.86; z-index:5; }
+  /* unique keyframes */
+  @keyframes sway {
+    0%{transform: translateY(0) rotate(-6deg);}
+    50%{transform: translateY(-18px) rotate(6deg);}
+    100%{transform: translateY(0) rotate(-6deg);}
+  }
+  @keyframes drift {
+    0%{transform: translateY(0) translateX(0) rotate(0deg)}
+    100%{transform: translateY(-140px) translateX(30px) rotate(15deg)}
+  }
+  @keyframes glide {
+    0%{transform: translateY(0) rotate(0deg) scale(.95)}
+    50%{transform: translateY(-28px) rotate(-8deg) scale(1.02)}
+    100%{transform: translateY(0) rotate(0deg) scale(.95)}
+  }
+  @keyframes sweep {
+    0%{transform: translateX(40px) rotate(0) scale(.9); opacity:0}
+    40%{opacity:1}
+    100%{transform: translateX(0) rotate(2deg) scale(1); opacity:1}
+  }
+
+  /* --- No-button dodging: different movement patterns --- */
+  #noBtn { position:absolute; left:50%; transform:translateX(-50%); top:60%; z-index:30; }
+
+  /* Final decoration and heartfall */
+  .falling {
+    position:fixed; top:-10vh; font-size:28px; animation-fill-mode:forwards;
+    z-index:999;
+    text-shadow: 0 4px 18px rgba(0,0,0,.08);
+  }
+  @keyframes tumble {
+    0%{ transform: translateY(0) rotate(0) }
+    100%{ transform: translateY(110vh) rotate(540deg); opacity:0 }
+  }
+
+  /* small responsive tweaks */
+  @media (max-width:520px){
+    h1{font-size:1.6rem}
+    .card{padding:20px;border-radius:14px}
+    .btn{padding:10px 14px}
+  }
+</style>
+</head>
+<body>
+
+  <!-- Progress Dots -->
+  <div class="dots" aria-hidden="true">
+    <div class="dot active" id="d1"></div>
+    <div class="dot" id="d2"></div>
+    <div class="dot" id="d3"></div>
+    <div class="dot" id="d4"></div>
+  </div>
+
+  <div class="stage">
+    <div class="card" role="main" aria-live="polite">
+
+      <div class="slides">
+
+        <!-- PANEL 1: GREETING -->
+        <section class="panel greet" id="panel1" aria-label="greeting panel">
+          <h1>hello Madam ji ✨</h1>
+          <h2>i kept a little corner of the web for you</h2>
+          <p class="lead">A gentle hello, a quiet heartbeat — may i ask you a tiny question that my chest rehearses in the moonlight?</p>
+          <div style="display:flex;justify-content:center;margin-top:8px">
+            <button class="btn" id="startBtn">Sure — ask me 💫</button>
+            <button class="btn secondary" id="peekBtn" style="margin-left:12px">A delicate surprise</button>
+          </div>
+
+          <!-- soft decorative floaters (unique motion) -->
+          <div class="floater" style="left:-3%;top:8%;font-size:48px; animation:sway 6s ease-in-out infinite;">🌹</div>
+          <div class="floater" style="right:6%;top:3%;font-size:36px; animation:drift 9s linear infinite;">🐻</div>
+          <div class="floater" style="left:48%;bottom:12%;font-size:26px; animation:glide 5.5s ease-in-out infinite;">🎀</div>
+        </section>
+
+        <!-- PANEL 2: ROMANTIC QUESTION -->
+        <section class="panel question" id="panel2" aria-label="romantic question">
+          <h1>one tiny question — dramatic and soft</h1>
+          <h2>if our story were a season, which would it be?</h2>
+          <p class="lead">Choose what feels like us — each choice reveals a little reply from my heart.</p>
+
+          <div class="row" role="list" aria-label="choices">
+            <button class="btn" onclick="choose('autumn')">Autumn — warm & golden</button>
+            <button class="btn secondary" onclick="choose('moonlight')">Moonlight — quiet & endless</button>
+            <button class="btn" onclick="choose('spring')">Spring — blooming forever</button>
+          </div>
+
+          <!-- watercolor-style accent -->
+          <div class="floater" style="left:3%;bottom:8%;font-size:46px; animation:sweep .9s ease forwards;">💞</div>
+        </section>
+
+        <!-- PANEL 3: FOLLOW-UP (gentle nudge) -->
+        <section class="panel follow" id="panel3" aria-label="follow up">
+          <h1 id="followTitle">—</h1>
+          <p class="lead" id="followText">—</p>
+
+          <div class="row" style="margin-top:22px">
+            <button class="btn" id="yesMain">Yes, I'd love to 💗</button>
+            <button class="btn secondary" id="noBtn">Umm…</button>
+          </div>
+
+          <div class="floater" style="right:2%;top:6%;font-size:30px; animation:drift 8s linear infinite;">🌹</div>
+          <div class="floater" style="left:12%;top:10%;font-size:28px; animation:glide 6.2s ease-in-out infinite;">🌸</div>
+        </section>
+
+        <!-- PANEL 4: FINAL CONFESSION (sliding in with dreamy reveal) -->
+        <section class="panel final" id="panel4" aria-label="final confession">
+          <h1 style="color:var(--accent)">For you, <span style="font-weight:800">Madam ji</span> —</h1>
+          <h2 style="margin-top:6px">may i be yours?</h2>
+          <p class="lead">If you say yes, the world will feel quieter and kinder; if you hesitate, i will wait in soft silence. Either way, this is yours to keep.</p>
+
+          <div style="display:flex;justify-content:center;margin-top:14px">
+            <button class="btn" id="finalYes">i'm yours 💞</button>
+            <button class="btn secondary" id="finalNo">let me think ✨</button>
+          </div>
+
+          <!-- subtle background image-like rose (pure CSS) -->
+          <div style="position:absolute; right:-8%; top:4%; font-size:120px; opacity:.06; transform:rotate(-8deg);">🌹</div>
+
+        </section>
+
+      </div> <!-- /slides -->
+
+    </div> <!-- /card -->
+  </div> <!-- /stage -->
+
+  <!-- Audio (will be played when final screen enters) -->
+  <audio id="song" preload="auto">
+    <source src="Arctic Monkeys - I Wanna Be Yours.mp3" type="audio/mpeg">
+    <!-- if browser blocks autoplay, play triggered from user click events -->
+  </audio>
+
+<script>
+  // --- simple state & helpers for sliding panels ---
+  const panels = [
+    document.getElementById('panel1'),
+    document.getElementById('panel2'),
+    document.getElementById('panel3'),
+    document.getElementById('panel4')
+  ];
+  const dots = [document.getElementById('d1'),document.getElementById('d2'),document.getElementById('d3'),document.getElementById('d4')];
+
+  let idx = 0;
+  function show(i){
+    panels.forEach((p,pi)=> {
+      p.classList.remove('enter');
+      // tiny offset to create layered parallax
+      p.style.zIndex = (pi === i) ? 20 : (10 - Math.abs(pi-i));
+    });
+    // slight timeout for crisp transition ordering
+    setTimeout(()=> {
+      panels[i].classList.add('enter');
+      dots.forEach(d=>d.classList.remove('active'));
+      dots[i].classList.add('active');
+    }, 30);
+    idx = i;
+  }
+
+  // initial entrance
+  show(0);
+
+  // interactions: start button -> question
+  document.getElementById('startBtn').addEventListener('click', ()=> show(1));
+  document.getElementById('peekBtn').addEventListener('click', ()=> {
+    // a poetic micro-interaction: brief shimmer then next panel
+    panels[0].style.transition = "transform .55s ease, opacity .55s ease";
+    panels[0].style.transform = "translateX(-6%) scale(.997)";
+    setTimeout(()=> show(1), 420);
+  });
+
+  // different replies for each romantic season choice (unique micro-animations)
+  function choose(kind){
+    const title = document.getElementById('followTitle');
+    const text  = document.getElementById('followText');
+
+    if(kind === 'autumn'){
+      title.innerText = "Autumn — the kind that lingers";
+      text.innerText  = "Leaves blush like our first quiet smiles. My reply: i keep warm thoughts of you.";
+      // quick sweep accent
+      panels[1].style.transform = "scale(0.996) translateX(-4px)";
+    } else if(kind === 'moonlight'){
+      title.innerText = "Moonlight — calm and infinite";
+      text.innerText  = "The night listens to us. My reply: i hear a future in your laughter.";
+      panels[1].style.transform = "scale(0.996) translateX(4px)";
+    } else {
+      title.innerText = "Spring — forever blooming";
+      text.innerText  = "Petals open like small promises. My reply: i want to grow close to you.";
+      panels[1].style.transform = "scale(1.002)";
+    }
+
+    // small unique flourish before sliding
+    panels[1].style.transition = "transform .45s cubic-bezier(.2,.9,.3,1)";
+    setTimeout(()=> show(2), 650);
+  }
+
+  // No button dodging behavior (varied on repeated attempts)
+  const noBtn = document.getElementById('noBtn');
+  let dodgeCount = 0;
+  function dodge() {
+    dodgeCount++;
+    const w = window.innerWidth - 120;
+    const h = window.innerHeight - 180;
+    // different dodge patterns each time
+    if(dodgeCount % 5 === 1){
+      // diagonal sprint
+      noBtn.style.left = (Math.random() * w) + 'px';
+      noBtn.style.top  = (Math.random() * h * 0.7) + 'px';
+    } else if(dodgeCount % 5 === 2){
+      // circular leap
+      const cx = Math.random() * w, cy = Math.random() * h;
+      noBtn.style.left = cx + 'px';
+      noBtn.style.top  = cy + 'px';
+      noBtn.animate([{transform:'scale(1.02)'},{transform:'scale(0.94)'}],{duration:380,easing:'ease-out'});
+    } else if(dodgeCount % 5 === 3){
+      // quick vanish & appear elsewhere
+      noBtn.style.opacity = 0;
+      setTimeout(()=> {
+        noBtn.style.left = (Math.random() * w) + 'px';
+        noBtn.style.top  = (Math.random() * h * 0.7) + 'px';
+        noBtn.style.opacity = 1;
+      }, 220);
+    } else if(dodgeCount % 5 === 4){
+      // shy sideways
+      noBtn.style.left = (noBtn.offsetLeft < w/2 ? w*0.75 : w*0.08) + 'px';
+      noBtn.style.top  = (Math.random() * h * 0.6) + 'px';
+    } else {
+      // gentle float away (smoother)
+      noBtn.style.transition = 'transform .8s ease';
+      noBtn.style.transform = `translate(${(Math.random()*140-70)}px,${(Math.random()*80-40)}px)`;
+      setTimeout(()=> noBtn.style.transform = 'translate(0,0)', 700);
+    }
+  }
+  noBtn.addEventListener('mouseover', dodge);
+  noBtn.addEventListener('click', (e)=> { e.preventDefault(); dodge(); });
+
+  // Yes button: slide to final with a unique curtain effect
+  document.getElementById('yesMain').addEventListener('click', ()=> {
+    // small pre-animate flourish on panel3
+    panels[2].style.transition = 'transform .36s ease';
+    panels[2].style.transform = 'translateY(-6px) scale(1.01)';
+    setTimeout(()=> show(3), 360);
+  });
+
+  // Final panel interactions
+  const song = document.getElementById('song');
+
+  document.getElementById('finalYes').addEventListener('click', async ()=>{
+    // show a gentle bloom effect then trigger music and confetti-like shower
+    panels[3].style.transition = 'transform .44s ease, box-shadow .44s';
+    panels[3].style.transform = 'scale(1.01)';
+    // try to play audio (user interaction should allow it)
+    try { await song.play(); } catch(e){
+      // fallback: nothing — some browsers block autoplay unless user interacted — we have click
+      console.warn('autoplay prevented — user interaction required');
+    }
+    startFinalShower();
+    sparkleText();
+  });
+
+  // finalNo gentle fallback to earlier panel but elegant
+  document.getElementById('finalNo').addEventListener('click', ()=> {
+    // slide back to follow panel in a soft way (inviting)
+    show(2);
+  });
+
+  // --- Final shower (hearts, roses, teddies, bow ties) with varied animations ---
+  function startFinalShower(){
+    const symbols = ["❤️","🌹","🐻","🎀","💞","💗"];
+    for(let i=0;i<60;i++){
+      const el = document.createElement('div');
+      el.className = 'falling';
+      el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+      // random horizontal start
+      el.style.left = (Math.random()*100) + 'vw';
+      // random size + slight rotation
+      el.style.fontSize = (16 + Math.random()*52) + 'px';
+      // varied animation durations and delays for natural look
+      const dur = (3 + Math.random()*4).toFixed(2) + 's';
+      el.style.animation = `tumble ${dur} linear`;
+      el.style.opacity = 1;
+      document.body.appendChild(el);
+      // remove after animation
+      setTimeout(()=> {
+        if(el && el.parentNode) el.parentNode.removeChild(el);
+      }, (7000));
+    }
+
+    // also launch a soft radial pulse behind the card for a dreamy finale
+    const pulse = document.createElement('div');
+    pulse.style.position='fixed';
+    pulse.style.left='50%'; pulse.style.top='52%';
+    pulse.style.transform='translate(-50%,-50%)';
+    pulse.style.width='30vw'; pulse.style.height='30vw';
+    pulse.style.borderRadius='50%'; pulse.style.zIndex='30';
+    pulse.style.background='radial-gradient(circle, rgba(255,91,154,0.12), rgba(255,91,154,0))';
+    pulse.style.pointerEvents='none'; pulse.style.opacity='0';
+    pulse.style.transition='opacity .8s ease, transform 1.2s ease';
+    document.body.appendChild(pulse);
+    requestAnimationFrame(()=> { pulse.style.opacity='1'; pulse.style.transform='translate(-50%,-50%) scale(1.02)'; });
+    setTimeout(()=> pulse.style.opacity='0', 1800);
+    setTimeout(()=> { if(pulse.parentNode) pulse.parentNode.removeChild(pulse); }, 2600);
+
+    // finally, reveal an intimate message overlay after a beat
+    setTimeout(()=> {
+      const overlay = document.createElement('div');
+      overlay.style.position='fixed'; overlay.style.left=0; overlay.style.top=0; overlay.style.right=0; overlay.style.bottom=0;
+      overlay.style.display='flex'; overlay.style.alignItems='center'; overlay.style.justifyContent='center';
+      overlay.style.zIndex='1000'; overlay.style.pointerEvents='none';
+      overlay.innerHTML = `
+        <div style="background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,250,252,0.92)); padding:28px 36px; border-radius:18px; box-shadow: var(--card-shadow); text-align:center; pointer-events:auto;">
+          <h2 style="margin:0;color:var(--accent)">Madam ji — you made me the happiest</h2>
+          <p style="margin:8px 0 0;color:#6a4f56">From now on, my favorite place is anything with you in it.</p>
+          <div style="margin-top:14px"><button class="btn" onclick="document.body.removeChild(this.parentNode.parentNode.parentNode)">Close</button></div>
+        </div>`;
+      document.body.appendChild(overlay);
+    }, 1200);
+  }
+
+  // small typographic sparkle for the final header
+  function sparkleText(){
+    const h = panels[3].querySelector('h1');
+    if(!h) return;
+    h.animate([{opacity:.6, transform:'translateY(8px) scale(.99)'},{opacity:1, transform:'translateY(0) scale(1)'}],{duration:700, easing:'cubic-bezier(.2,.9,.3,1)'});
+  }
+
+  // ensure panels adapt on resize
+  window.addEventListener('resize', ()=> {
+    // keep noBtn reasonably placed
+    noBtn.style.left = Math.min(window.innerWidth - 160, noBtn.offsetLeft) + 'px';
+  });
+
+  // Accessibility: allow keyboard to progress gentley
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowRight' && idx < panels.length-1) show(idx+1);
+    if(e.key === 'ArrowLeft' && idx > 0) show(idx-1);
+  });
+
+</script>
+</body>
+</html>
+
+
